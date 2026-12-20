@@ -8,6 +8,8 @@ import { useSemesters } from '@/hooks/useSemesters';
 import {
   courseAttendanceQuery,
   useMarkAttendanceMutation,
+  usePendingMarks,
+  type MarkAttendanceVars,
 } from '@/services/attendance/attendance.hooks';
 import {
   computeAttendanceStats,
@@ -105,9 +107,17 @@ export function useAllCoursesAttendance(targetCourses?: Course[]) {
 export function useMarkAttendance() {
   const { user } = useAuth();
   const markAttendanceMutation = useMarkAttendanceMutation(user?.uid);
+  const pendingMarks = usePendingMarks();
 
   return {
     markAttendance: markAttendanceMutation.mutateAsync,
-    loading: markAttendanceMutation.isPending
+    isMarking: (mark: MarkAttendanceVars) =>
+      pendingMarks.some(
+        (p) =>
+          p.courseId === mark.courseId &&
+          p.date === mark.date &&
+          p.slotId === mark.slotId &&
+          p.status === mark.status,
+      ),
   };
 }

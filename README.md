@@ -205,6 +205,19 @@ cd android
 
 The `eas.json` `production` profile builds an APK (`buildType: "apk"`, `:app:assembleRelease`). See the build scripts below.
 
+## Over-the-air updates
+
+JS and asset changes can ship without a new APK, through EAS Update (`expo-updates`):
+
+```bash
+yarn update:production --message "What changed"
+```
+
+- An update only reaches EAS builds of the same profile (`channel` in `eas.json`) **and** the same `runtimeVersion` (`app.json`). The app downloads it on launch and runs it on the next launch.
+- **Bump `runtimeVersion` and ship a new build after any native change** (native dependency, config plugin, permissions, SDK upgrade). Otherwise an update can crash builds that lack the new native code.
+- Updates ignore `.env` and the `env` blocks in `eas.json`. They read the EAS environment (`npx eas env:list production`), so keep `EXPO_PUBLIC_*` values the same in both places.
+- Gradle builds set no channel, so they receive no updates.
+
 ## Scripts
 
 | Command | Purpose |
@@ -216,3 +229,4 @@ The `eas.json` `production` profile builds an APK (`buildType: "apk"`, `:app:ass
 | `yarn build:preview` | Prebuild + local EAS preview build (Android) |
 | `yarn build:dev` | Local EAS development build (Android) |
 | `yarn build:android` / `yarn build:ios` | Cloud EAS production build |
+| `yarn update:preview` / `yarn update:production` | Publish an over-the-air update (Android) |

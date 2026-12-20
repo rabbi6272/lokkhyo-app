@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useMutationState, useQueryClient } from '@tanstack/react-query';
 
 import type { AttendanceStatus } from '@/lib/types';
 
@@ -8,6 +8,7 @@ export const attendanceKeys = {
   all: ['attendance'] as const,
   byCourse: (userId: string | null | undefined, courseId: string) =>
     [...attendanceKeys.all, 'course', userId ?? 'anonymous', courseId] as const,
+  mark: () => [...attendanceKeys.all, 'mark'] as const,
 };
 
 /** One `useQueries` entry per course — the cross-course hook fans these out. */
@@ -29,9 +30,18 @@ export interface MarkAttendanceVars {
 export function useMarkAttendanceMutation(userId?: string | null) {
   const queryClient = useQueryClient();
   return useMutation({
+    mutationKey: attendanceKeys.mark(),
     mutationFn: ({ courseId, date, slotId, status }: MarkAttendanceVars) =>
       markAttendance(courseId, date, slotId, status),
     onSuccess: (_, vars) =>
       queryClient.invalidateQueries({ queryKey: attendanceKeys.byCourse(userId, vars.courseId) }),
+  });
+}
+
+/** Every mark still being saved; `useMutation` itself only tracks the latest one. */
+export function usePendingMarks() {
+  return useMutationState({
+    filters: { mutationKey: attendanceKeys.mark(), status: 'pending' },
+    select: (mutation) => mutation.state.variables as MarkAttendanceVars,
   });
 }

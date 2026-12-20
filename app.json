@@ -4,6 +4,9 @@
     "slug": "lokkhyo",
     "version": "1.2.0",
     "runtimeVersion": "1.2.0",
+    "updates": {
+      "url": "https://u.expo.dev/7659946e-748e-4d65-a240-ae5e1e7ecd4d"
+    },
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "lokkhyo",

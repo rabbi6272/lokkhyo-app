@@ -13,7 +13,8 @@
     "build:apk": "npx expo prebuild platform android --clean --platform android && npx eas build --profile production --platform android --local",
     "build:android": "npx expo prebuild --platform android && npx eas build --profile production --platform android",
     "build:preview": "npx expo prebuild --platform android && npx eas build --profile preview --platform android --local",
-    "build:ios": "npx expo prebuild --clean && npx eas build --profile production --platform ios",
+    "update:preview": "npx eas update --channel preview --environment preview --platform android",
+    "update:production": "npx eas update --channel production --environment production --platform android",
     "ios": "expo run:ios"
   },
   "dependencies": {
@@ -40,6 +41,7 @@
     "expo-notifications": "~55.0.27",
     "expo-router": "~55.0.18",
     "expo-splash-screen": "~55.0.25",
+    "expo-updates": "~55.0.33",
     "lottie-react-native": "~7.3.4",
     "react": "19.2.0",
     "react-dom": "19.2.0",

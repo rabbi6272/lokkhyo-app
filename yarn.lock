@@ -3156,6 +3156,11 @@ anymatch@^3.0.3:
     normalize-path "^3.0.0"
     picomatch "^2.0.4"
 
+arg@^4.1.0:
+  version "4.1.3"
+  resolved "https://registry.yarnpkg.com/arg/-/arg-4.1.3.tgz#269fc7ad5b8e42cb63c896d5666017261c144089"
+  integrity sha512-58S9QDqG0Xx27YwPSt9fJxivjYl432YCwfDMfZ+71RAqUrZef7LrKQZ3LHLOwCS4FLNBplP533Zx895SeOCHvA==
+
 arg@^5.0.2:
   version "5.0.2"
   resolved "https://registry.yarnpkg.com/arg/-/arg-5.0.2.tgz#c81433cc427c92c4dcf4865142dbca6f15acd59c"
@@ -4544,6 +4549,11 @@ expo-dev-menu@55.0.35:
   dependencies:
     expo-dev-menu-interface "55.0.2"
 
+expo-eas-client@~55.0.5:
+  version "55.0.5"
+  resolved "https://registry.yarnpkg.com/expo-eas-client/-/expo-eas-client-55.0.5.tgz#36e09e6c9e161eb72c17ce1657af210f6a9e4389"
+  integrity sha512-wRagCeSbSnSGVXgP7V+qiGfXzZ9hTVKWvKIOP7lwrX3MIEenNmNlO4D3RVC3aNU2GhmO3ZCZIIEre80KZoUUHA==
+
 expo-file-system@~55.0.26:
   version "55.0.26"
   resolved "https://registry.yarnpkg.com/expo-file-system/-/expo-file-system-55.0.26.tgz#8e24ba4963d3079a0fc8a30cb84f0d76fb5b2681"
@@ -4682,6 +4692,11 @@ expo-splash-screen@~55.0.25:
   dependencies:
     "@expo/prebuild-config" "^55.0.22"
 
+expo-structured-headers@~55.0.2:
+  version "55.0.2"
+  resolved "https://registry.yarnpkg.com/expo-structured-headers/-/expo-structured-headers-55.0.2.tgz#02705fae72add7bb91859d4c91ef38b07eefa676"
+  integrity sha512-KITovrWigTOtsII5hRQ9/3ydaNcxCux5g6O+eTPLyjnye9dpkDKl5GmCLVPVKIL/d7253OtbGtWMD4m0gha5pw==
+
 expo-symbols@^55.0.9:
   version "55.0.9"
   resolved "https://registry.yarnpkg.com/expo-symbols/-/expo-symbols-55.0.9.tgz#2595e39f5e92a5e428361bd030fd0fcd04818b69"
@@ -4694,6 +4709,26 @@ expo-updates-interface@~55.1.6:
   version "55.1.6"
   resolved "https://registry.yarnpkg.com/expo-updates-interface/-/expo-updates-interface-55.1.6.tgz#18a806d65a28229ed4a7f920fceb9dda678c5c09"
   integrity sha512-evxNpagCkjT3lE6bGV570TFzRtKuIuLY8I37RYHoriXCJ+ZKCN1hbmklK29uAixya+BxGpeTI2K4FqYeJLvfrw==
+
+expo-updates@~55.0.33:
+  version "55.0.33"
+  resolved "https://registry.yarnpkg.com/expo-updates/-/expo-updates-55.0.33.tgz#f295ec99839ed184a4c696fc872a4ed4b03bb140"
+  integrity sha512-4KJF2o37o7LOaVtFFoIThR/j4vVsZfMjjT32yoWzMpgJ5zd0OXDjSyA8/dDLDfW6kqpJJR+3QfHYGoWgifswdg==
+  dependencies:
+    "@expo/code-signing-certificates" "^0.0.6"
+    "@expo/plist" "^0.5.4"
+    "@expo/spawn-async" "^1.7.2"
+    arg "^4.1.0"
+    chalk "^4.1.2"
+    debug "^4.3.4"
+    expo-eas-client "~55.0.5"
+    expo-manifests "~55.0.21"
+    expo-structured-headers "~55.0.2"
+    expo-updates-interface "~55.1.6"
+    getenv "^2.0.0"
+    glob "^13.0.0"
+    ignore "^5.3.1"
+    resolve-from "^5.0.0"
 
 expo@^55.0.0:
   version "55.0.32"

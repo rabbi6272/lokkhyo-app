@@ -12,17 +12,18 @@ import { DAY_SHORT_NAMES, MONTH_NAMES } from '@/lib/constants';
 import { formatTime12h } from '@/lib/routine';
 import type { AttendanceStatus } from '@/lib/types';
 import type { DaySession } from '@/hooks/useAllCoursesAttendance';
+import type { MarkAttendanceVars } from '@/services/attendance/attendance.hooks';
 
 export function UnifiedAttendanceCalendar({
   sessionsByDate,
   bounds,
   onMark,
-  loading,
+  isMarking,
 }: {
   sessionsByDate: Map<string, DaySession[]>;
   bounds: { start: string; end: string } | null;
   onMark: (courseId: string, date: string, slotId: string, status: AttendanceStatus) => void;
-  loading: boolean;
+  isMarking: (mark: MarkAttendanceVars) => boolean;
 }) {
   const { palette, radius, space, fontFamily } = useTheme();
   const today = todayStr();
@@ -152,7 +153,12 @@ export function UnifiedAttendanceCalendar({
                     key={opt.value}
                     label={opt.label}
                     selected={d.session.status === opt.value}
-                    loading={loading}
+                    loading={isMarking({
+                      courseId: d.courseId,
+                      date: d.session.date,
+                      slotId: d.session.slotId,
+                      status: opt.value,
+                    })}
                     onPress={() => onMark(d.courseId, d.session.date, d.session.slotId, opt.value)}
                   />
                 ))}
