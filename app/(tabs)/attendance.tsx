@@ -23,7 +23,7 @@ export default function AttendanceScreen() {
   // Only the active semester's courses.
   const { courses } = useActiveSemester();
   const { courseAttendance, sessionsByDate, overall, isLoading } = useAllCoursesAttendance(courses);
-  const markAttendance = useMarkAttendance();
+  const { markAttendance, loading } = useMarkAttendance();
   const { palette, statusColor } = useTheme();
   const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
 
@@ -119,8 +119,9 @@ export default function AttendanceScreen() {
                           key={status}
                           label={status === 'present' ? 'Present' : status === 'absent' ? 'Absent' : 'Cancelled'}
                           selected={false}
+                          loading={loading}
                           onPress={() =>
-                            markAttendance.mutate({
+                            markAttendance({
                               courseId: d.courseId,
                               date: d.session.date,
                               slotId: d.session.slotId,
@@ -150,7 +151,8 @@ export default function AttendanceScreen() {
             <UnifiedAttendanceCalendar
               sessionsByDate={filteredSessionsByDate}
               bounds={bounds}
-              onMark={(courseId, date, slotId, status) => markAttendance.mutate({ courseId, date, slotId, status })}
+              onMark={(courseId, date, slotId, status) => markAttendance({ courseId, date, slotId, status })}
+              loading={loading}
             />
 
             <SectionHeader title="By course" />

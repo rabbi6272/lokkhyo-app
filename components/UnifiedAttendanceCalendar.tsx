@@ -17,10 +17,12 @@ export function UnifiedAttendanceCalendar({
   sessionsByDate,
   bounds,
   onMark,
+  loading,
 }: {
   sessionsByDate: Map<string, DaySession[]>;
   bounds: { start: string; end: string } | null;
   onMark: (courseId: string, date: string, slotId: string, status: AttendanceStatus) => void;
+  loading: boolean;
 }) {
   const { palette, radius, space, fontFamily } = useTheme();
   const today = todayStr();
@@ -150,6 +152,7 @@ export function UnifiedAttendanceCalendar({
                     key={opt.value}
                     label={opt.label}
                     selected={d.session.status === opt.value}
+                    loading={loading}
                     onPress={() => onMark(d.courseId, d.session.date, d.session.slotId, opt.value)}
                   />
                 ))}

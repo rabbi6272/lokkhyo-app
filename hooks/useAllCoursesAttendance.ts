@@ -104,5 +104,10 @@ export function useAllCoursesAttendance(targetCourses?: Course[]) {
  */
 export function useMarkAttendance() {
   const { user } = useAuth();
-  return useMarkAttendanceMutation(user?.uid);
+  const markAttendanceMutation = useMarkAttendanceMutation(user?.uid);
+
+  return {
+    markAttendance: markAttendanceMutation.mutateAsync,
+    loading: markAttendanceMutation.isPending
+  };
 }

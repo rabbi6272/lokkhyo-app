@@ -1,4 +1,4 @@
-import { Platform, Pressable, Text, type TextStyle, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, Text, type TextStyle, type ViewStyle } from 'react-native';
 import { useTheme } from '@/providers/theme-provider';
 import type { Palette, Theme } from '@/constants/theme';
 
@@ -6,10 +6,11 @@ type ChipProps = {
   label: string;
   selected: boolean;
   onPress: () => void;
+  loading?: boolean;
 };
 
 /** A selectable pill: a day, a semester, a course. */
-export function Chip({ label, selected, onPress }: ChipProps) {
+export function Chip({ label, selected, onPress, loading }: ChipProps) {
   const { palette, radius } = useTheme();
 
   return (
@@ -21,12 +22,18 @@ export function Chip({ label, selected, onPress }: ChipProps) {
         styles.chip(radius),
         selected ? styles.selected(palette) : styles.idle(palette),
         pressed && { opacity: 0.8 },
+        loading && { opacity: 0.5 },
       ]}>
-      <Text
-        textBreakStrategy="simple"
-        style={[styles.label, { color: selected ? palette.onTeal : palette.ink }]}>
-        {label}
-      </Text>
+      {loading ? (
+        <ActivityIndicator size="small" color={selected ? palette.onTeal : palette.ink} />
+      ) : (
+        <Text
+          textBreakStrategy="simple"
+          style={[styles.label, { color: selected ? palette.onTeal : palette.ink }]}>
+          {label}
+        </Text>
+      )}
+
     </Pressable>
   );
 }
