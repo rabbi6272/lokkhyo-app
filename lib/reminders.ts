@@ -9,11 +9,11 @@ export interface AssessmentReminder {
   name: string;
   date: string;
   /**
-   * One entry per day the reminder still fires, ascending, never empty.
+   * One entry per time the reminder still fires, ascending, never empty.
    *
-   * A reminder runs daily from `leadDays` before the event through the event
+   * A reminder runs three times a day from `leadDays` before the event through the event
    * day itself, so a CT on the 20th with a two-day lead notifies on the 18th,
-   * 19th and 20th. Days already past are dropped, which is what lets an event
+   * 19th and 20th. Times already past are dropped, which is what lets an event
    * added on the eve of its own window start reminding immediately instead of
    * being discarded for having a start date in the past.
    */
@@ -38,7 +38,20 @@ export function getReminderLeadDays(type: AssessmentType): number | undefined {
 }
 
 /**
- * Every future fire time for an assessment, one per day at the given
+ * The day's three reminder times, ascending, from the set time: that time, then
+ * up to 6h apart, done by 22:00. After 20:00 the other two go before it instead.
+ * Must match `assessmentReminderTimes` in the server's `lib/digest.ts`, which sends them.
+ */
+export function assessmentReminderTimes(setTime: string): string[] {
+  const [hour, minute] = setTime.split(':').map(Number);
+  const start = hour * 60 + minute;
+  const gap = Math.min(360, Math.floor((22 * 60 - start) / 2));
+  const times = start > 20 * 60 ? [start - 720, start - 360, start] : [start, start + gap, start + 2 * gap];
+  return times.map((t) => toClock(Math.floor(t / 60), t % 60));
+}
+
+/**
+ * Every future fire time for an assessment, three per day based on the given
  * hour:minute, from (eventDate − leadDays) through the event day inclusive.
  *
  * Returns an empty array for an unknown type, an unparseable date, or an event
@@ -63,13 +76,16 @@ export function getAssessmentReminderDates(
   const day = Number(parts[2]);
   if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day)) return [];
 
+  const times = assessmentReminderTimes(toClock(hour, minute)).map((t) => t.split(':').map(Number));
   const dates: Date[] = [];
   // Ascending by construction: walk back from the start of the window to the
   // event day. `day - offset` lets Date roll over month and year ends.
   for (let offset = leadDays; offset >= 0; offset -= 1) {
-    const trigger = new Date(year, month, day - offset, hour, minute, 0, 0);
-    if (Number.isNaN(trigger.getTime())) continue;
-    if (trigger.getTime() > now.getTime()) dates.push(trigger);
+    for (const [h, m] of times) {
+      const trigger = new Date(year, month, day - offset, h, m, 0, 0);
+      if (Number.isNaN(trigger.getTime())) continue;
+      if (trigger.getTime() > now.getTime()) dates.push(trigger);
+    }
   }
   return dates;
 }
@@ -121,8 +137,11 @@ type ReminderPrefs = {
 const toClock = (hour: number, minute: number) =>
   `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
 
+const reminderTimesLabel = (prefs: ReminderPrefs) =>
+  assessmentReminderTimes(toClock(prefs.assessmentHour, prefs.assessmentMinute)).map(formatTime12h).join(', ');
+
 /**
- * One-line "⏰ Daily from … until … · <time>" label for an assessment or
+ * One-line "⏰ Daily from … until … · <times>" label for an assessment or
  * upcoming reminder. Returns null when reminders are off or none remain.
  */
 export function buildReminderLine(
@@ -139,14 +158,14 @@ export function buildReminderLine(
   );
   if (dates.length === 0) return null;
 
-  const time = formatTime12h(toClock(prefs.assessmentHour, prefs.assessmentMinute));
+  const times = reminderTimesLabel(prefs);
   const first = toDateKey(dates[0]);
   const last = toDateKey(dates[dates.length - 1]);
 
-  // A single remaining fire — usually the event day itself — reads better as a
+  // A single remaining day — usually the event day itself — reads better as a
   // plain date than as a "from … until …" range on one day.
-  if (first === last) return `Reminder ${formatDateLabel(first)} · ${time}`;
-  return `Daily from ${formatDateLabel(first)} until ${formatDateLabel(last)} · ${time}`;
+  if (first === last) return `Reminder ${formatDateLabel(first)} · ${times}`;
+  return `Daily from ${formatDateLabel(first)} until ${formatDateLabel(last)} · ${times}`;
 }
 
 /**
@@ -173,14 +192,14 @@ export function buildReminderRangeHint(
   // end up empty, so this is the honest message rather than "too close".
   if (dates.length === 0) return 'No reminder — this date has passed.';
 
-  const time = formatTime12h(toClock(prefs.assessmentHour, prefs.assessmentMinute));
+  const times = reminderTimesLabel(prefs);
   const first = toDateKey(dates[0]);
   const last = toDateKey(dates[dates.length - 1]);
   const lead = getReminderLeadDays(type);
   const leadLabel = lead ? ` · ${lead} day${lead > 1 ? 's' : ''} before` : '';
 
-  if (first === last) return `Reminder ${formatDateLabel(first)} at ${time}${leadLabel}`;
-  return `Daily ${formatDateLabel(first)} – ${formatDateLabel(last)} at ${time}${leadLabel}`;
+  if (first === last) return `Reminder ${formatDateLabel(first)} at ${times}${leadLabel}`;
+  return `Daily ${formatDateLabel(first)} – ${formatDateLabel(last)} at ${times}${leadLabel}`;
 }
 
 /**

@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import type { AssessmentType } from '@/lib/types';
 import {
+  assessmentReminderTimes,
   buildAssessmentReminderContent,
+  buildReminderRangeHint,
   getAssessmentReminderDates,
   getReminderLeadDays,
   getUpcomingAssessmentReminders,
@@ -33,21 +35,30 @@ describe('getReminderLeadDays', () => {
   });
 });
 
+describe('assessmentReminderTimes', () => {
+  it('gives three times within the day for any set time', () => {
+    expect(assessmentReminderTimes('07:00')).toEqual(['07:00', '13:00', '19:00']);
+    expect(assessmentReminderTimes('12:00')).toEqual(['12:00', '17:00', '22:00']);
+    expect(assessmentReminderTimes('20:00')).toEqual(['20:00', '21:00', '22:00']);
+    expect(assessmentReminderTimes('21:00')).toEqual(['09:00', '15:00', '21:00']);
+    expect(assessmentReminderTimes('23:59')).toEqual(['11:59', '17:59', '23:59']);
+  });
+});
+
 describe('getAssessmentReminderDates', () => {
-  it('fires daily from leadDays before the event through the event day', () => {
+  it('fires three times a day from leadDays before the event through the event day', () => {
     // A CT on 2026-10-27 with a two-day lead fires on the 25th, 26th and 27th.
     const dates = getAssessmentReminderDates('2026-10-27', 'ct', NOW, 7, 0);
-    expect(dates.map(toDateKey)).toEqual(['2026-10-25', '2026-10-26', '2026-10-27']);
-    expect(dates[0].getHours()).toBe(7);
+    expect(dates).toHaveLength(9);
+    expect([...new Set(dates.map(toDateKey))]).toEqual(['2026-10-25', '2026-10-26', '2026-10-27']);
+    expect(dates.slice(0, 3).map((d) => d.getHours())).toEqual([7, 13, 19]);
     expect(dates[0].getMinutes()).toBe(0);
   });
 
-  it('drops days already past so a late-started window still reminds', () => {
-    // On the morning of the 26th (08:00, after the 07:00 trigger) only the
-    // event day remains in the window.
-    const now = new Date(2026, 9, 26, 8, 0, 0, 0);
+  it('drops times already past but keeps the rest of the event day', () => {
+    const now = new Date(2026, 9, 27, 8, 0, 0, 0);
     const dates = getAssessmentReminderDates('2026-10-27', 'ct', now, 7, 0);
-    expect(dates.map(toDateKey)).toEqual(['2026-10-27']);
+    expect(dates.map((d) => d.getHours())).toEqual([13, 19]);
   });
 
   it('returns an empty window once the whole series is behind us', () => {
@@ -64,7 +75,7 @@ describe('getAssessmentReminderDates', () => {
   it('rolls the window across a month boundary', () => {
     // A quiz (3-day lead) on 2026-11-02 starts on 2026-10-30.
     const dates = getAssessmentReminderDates('2026-11-02', 'quiz', NOW, 7, 0);
-    expect(dates.map(toDateKey)).toEqual(['2026-10-30', '2026-10-31', '2026-11-01', '2026-11-02']);
+    expect([...new Set(dates.map(toDateKey))]).toEqual(['2026-10-30', '2026-10-31', '2026-11-01', '2026-11-02']);
   });
 });
 
@@ -81,7 +92,7 @@ describe('getUpcomingAssessmentReminders', () => {
       0,
     );
     expect(reminders.map((r) => r.assessmentId)).toEqual(['a1']);
-    expect(reminders[0].triggerDates).toHaveLength(3);
+    expect(reminders[0].triggerDates).toHaveLength(9);
   });
 
   it('falls back to a placeholder name when the assessment has none', () => {
@@ -102,6 +113,13 @@ describe('getUpcomingAssessmentReminders', () => {
       0,
     );
     expect(reminders).toEqual([]);
+  });
+});
+
+describe('buildReminderRangeHint', () => {
+  it('lists the three daily times', () => {
+    const prefs = { assessmentRemindersEnabled: true, assessmentHour: 7, assessmentMinute: 0 };
+    expect(buildReminderRangeHint('2026-10-27', 'ct', prefs, NOW)).toContain('at 7 AM, 1 PM, 7 PM · 2 days before');
   });
 });
 

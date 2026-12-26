@@ -50,7 +50,7 @@ const TIME_PICKER_COPY: Record<TimeTarget, { title: string; body: string }> = {
   },
   assessment: {
     title: 'Assessment time',
-    body: 'The time of day each daily assessment reminder arrives.',
+    body: 'Sets when your three daily assessment reminders arrive.',
   },
 };
 
@@ -98,9 +98,9 @@ export default function SettingsScreen() {
   const assessmentReminderDescription =
     prefs?.assessmentRemindersEnabled && !isUpcomingLoading && upcomingCount !== undefined
       ? upcomingCount > 0
-        ? `Reminds you daily, starting 2–5 days before · ${upcomingCount} upcoming scheduled`
-        : 'Reminds you daily, starting 2–5 days before · nothing upcoming'
-      : 'Get notified daily before CTs, quizzes & assignments';
+        ? `Reminds you 3 times a day, starting 2–5 days before · ${upcomingCount} upcoming scheduled`
+        : 'Reminds you 3 times a day, starting 2–5 days before · nothing upcoming'
+      : 'Get notified 3 times a day before CTs, quizzes & assignments';
 
   useEffect(() => {
     queryClient.fetchQuery(notificationPrefsQuery(user?.uid)).then(setPrefs);

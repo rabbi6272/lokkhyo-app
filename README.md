@@ -22,7 +22,7 @@ Built with **Expo SDK 55** (React Native 0.83, React 19.2), **TypeScript**, **ex
 On a course's detail screen you can:
 - add and delete assessments (CT, quiz, assignment, lab), each with marks, weights and dates;
 - see the client-side **CT progress** toward the course total;
-- list **upcoming reminders**: mark-less events that send a daily push from a few days before the date;
+- list **upcoming reminders**: mark-less events that send three pushes a day from a few days before the date;
 - record the course's **final grade**. The server grades it on the RUET scale and recomputes your GPA/CGPA.
 
 ---
@@ -154,8 +154,8 @@ Android only. After Home loads, the app writes a small snapshot to AsyncStorage 
 
 - **Separate from marks.** Reminders carry only `type`, `name` and `date`, never marks, so an upcoming test cannot affect progress.
 - **Turning one into a mark.** Once the event has happened, **Record marks** turns it into an assessment; the reminder is deleted.
-- **Lead time** (`lib/reminders.ts`): `ct`/`assignment` 2 days, `quiz` 3 days, `labFinal` 5 days. A reminder repeats daily from that lead through the event day, at the reminder time set in **Settings** (default 07:00). The same applies to dated assessments.
-- **Delivery is server push.** The dispatcher in `lokkhyo-server/services/dispatch.ts` sends them; `REMINDER_LEAD_DAYS` here must match `ASSESSMENT_REMINDER_LEAD_DAYS` in its `lib/digest.ts`.
+- **Lead time** (`lib/reminders.ts`): `ct`/`assignment` 2 days, `quiz` 3 days, `labFinal` 5 days. A reminder repeats three times a day from that lead through the event day, at times based on the one set in **Settings** (default 07:00, giving 07:00, 13:00 and 19:00). The same applies to dated assessments.
+- **Delivery is server push.** The dispatcher in `lokkhyo-server/services/dispatch.ts` sends them; `REMINDER_LEAD_DAYS` here must match `ASSESSMENT_REMINDER_LEAD_DAYS` in its `lib/digest.ts`, and `assessmentReminderTimes` must match in both.
 - **Preferences** are stored on the server, which is what the dispatcher reads. Toggles also write to AsyncStorage, so Settings still shows them offline.
 
 ---
